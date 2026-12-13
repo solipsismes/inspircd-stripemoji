@@ -1,0 +1,36 @@
+{
+  "emoji": "18.0",
+  "format": 1,
+  "inputs": {
+    "PropList.txt": {
+      "sha256": "f438f532e8737bb8a2702126cdf9c4af5e357c58c7acf9d9eb2fc7c1a1d955d6",
+      "url": "https://www.unicode.org/Public/18.0.0/ucd/PropList.txt"
+    },
+    "emoji-data.txt": {
+      "sha256": "80d00f8e616a0ef27fd6b8de3b758c06383b5d917e2977709578e68baf733bf1",
+      "url": "https://www.unicode.org/Public/18.0.0/ucd/emoji/emoji-data.txt"
+    },
+    "emoji-sequences.txt": {
+      "sha256": "1823dce71f3dd9cb0ad1976797baee4ffbdc1909756f43af8ce4c57f732843a4",
+      "url": "https://www.unicode.org/Public/18.0.0/emoji/emoji-sequences.txt"
+    },
+    "emoji-test.txt": {
+      "sha256": "8f3735cda1f92a779d78af67cf86066bb1f07143dc22f2ac29394d9bc57ab21a",
+      "url": "https://www.unicode.org/Public/18.0.0/emoji/emoji-test.txt"
+    },
+    "emoji-variation-sequences.txt": {
+      "sha256": "ff1707564aa1f1b2fcf4ec92d609d4cb26940bc0d4dcf07f5328ad6879e84da3",
+      "url": "https://www.unicode.org/Public/18.0.0/ucd/emoji/emoji-variation-sequences.txt"
+    },
+    "emoji-zwj-sequences.txt": {
+      "sha256": "f61b5213bdf85a57741a9f903cb38d0f39a3d13be6ff4aca3b39857e859a9191",
+      "url": "https://www.unicode.org/Public/18.0.0/emoji/emoji-zwj-sequences.txt"
+    }
+  },
+  "license": {
+    "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "url": "https://www.unicode.org/license.txt"
+  },
+  "policy": 1,
+  "unicode": "18.0.0"
+}
