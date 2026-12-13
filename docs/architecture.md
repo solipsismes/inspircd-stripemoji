@@ -2,7 +2,7 @@
 
 **Approved architecture · policy revision 1 · InspIRCd 4.12.1 · Debian 13 amd64**
 
-This document incorporates the review of commit `8d7e782`. The review of `dc582da` approved the [URL, formatting and fantasy-command decisions](safety.md). The [Milestone 3 report](milestone-3.md) describes the standalone implementation. InspIRCd integration, runtime module ordering and release validation are future requirements.
+This document incorporates the review of commit `8d7e782`. The review of `dc582da` approved the [URL, formatting and fantasy-command decisions](safety.md). The [Milestone 3 report](milestone-3.md) describes the standalone implementation. The [Milestone 4 report](milestone-4.md) records ARM64 hardening results for the engine approved at `f6f9118`. InspIRCd integration, runtime module ordering and release validation are future requirements.
 
 ## 1. Recommendation and scope
 
@@ -219,7 +219,7 @@ The builder revision is evidence of upstream practice. The precise build environ
 
 **Operational safeguards.** The server handles untrusted bytes on its message path. Require bounds checks before every read, checked index arithmetic, no recursive traversal, immutable tables and no shared scratch between calls. Build a replacement before changing details. Handle allocation or length failure at the adapter boundary by denying delivery without an echo or partial edit. Do not rely on the event dispatcher to catch arbitrary standard exceptions. Avoid per-message logging, especially text, links and service credentials. This filter cannot redact earlier raw logs, prevent spoofing or control fonts and client rendering.
 
-Never let a standard exception escape the module boundary, including the diagnostic path. Do not retain client state or perform runtime I/O for recognition. Load-order checks, exception injection, sanitizers, coverage, mutations and scaling tests are still required. [Security and interoperability review](safety.md) identifies the formatting, alias and moderation cases where the API cannot provide a general guarantee.
+Never let a standard exception escape the module boundary, including the diagnostic path. Do not retain client state or perform runtime I/O for recognition. Load-order checks, adapter failure injection and native AMD64 validation remain required. [Security and interoperability review](safety.md) identifies the formatting, alias and moderation cases where the API cannot provide a general guarantee.
 
 ## 11. Milestones
 
@@ -230,4 +230,4 @@ Never let a standard exception escape the module boundary, including the diagnos
 5. **Integrate and verify.** Build only the third-party module, check the ABI and load it against the exact upstream package. Run single-server and linked-server tests and record the results.
 6. **Prepare distribution.** Document reproducible builds, tests, limitations and upgrade procedure. Validate the self-contained contrib artifact and licensing. Keep implementation work on dedicated branches with atomic commits. Merging, publishing and production deployment require separate direction.
 
-**Review gate.** Stop after the standalone engine and deterministic differential suite. Hardening and adapter development require subsequent approval.
+**Review gate.** Stop after standalone hardening. Adapter development requires independent review and explicit approval for Milestone 5.

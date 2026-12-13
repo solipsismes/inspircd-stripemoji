@@ -1,9 +1,10 @@
 # inspircd-stripemoji
 
-A third-party emoji removal module planned for InspIRCd 4.12.1. **Milestone 3.** This branch includes a standalone C++17 filtering engine, pinned Unicode data, generator, independent reference matcher and test driver. No loadable IRC module is available yet.
+A third-party emoji removal module planned for InspIRCd 4.12.1. **Milestone 4.** This branch includes a standalone C++17 filtering engine, pinned Unicode data, generator, independent reference matcher and hardening tools. No loadable IRC module is available yet.
 
 - [Architecture and filtering contract](docs/architecture.md)
 - [URL recognition, formatting and hook interactions](docs/safety.md)
+- [ARM64 hardening results, fuzzing, benchmarks and reproduction](docs/milestone-4.md)
 - [Standalone engine, runtime results and reproduction](docs/milestone-3.md)
 - [Milestones 1 and 2 checkpoint](docs/checkpoint.md)
 - [Unicode manifest](data/unicode/18.0.0/manifest.json) and [generated statistics](generated/stats.json)
