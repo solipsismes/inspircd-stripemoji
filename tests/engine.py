@@ -2,6 +2,7 @@
 """Run the standalone C++ implementation against the independent oracle."""
 
 import argparse
+import os
 from collections import Counter
 from itertools import chain, islice, product
 from pathlib import Path
@@ -38,33 +39,60 @@ def expected(data, mode, alias):
     return oracle.message(data, command, alias, mode != "X")
 
 
-def decoded_first(data):
-    if not data:
-        return 0x110001, 0
-    char = oracle.decode(data[:4])[0]
-    if 0xDC80 <= ord(char) <= 0xDCFF:
-        return 0x110000, 1
-    return ord(char), len(char.encode())
+def streams(data):
+    def trace(visible, origins):
+        result = []
+        i = 0
+        for char in oracle.decode(visible):
+            cp = ord(char)
+            invalid = 0xDC80 <= cp <= 0xDCFF
+            width = 1 if invalid else len(char.encode())
+            positions = ",".join(map(str, origins[i:i+width]))
+            result.append(f"{0x110000 if invalid else cp},{positions};")
+            i += width
+        return "".join(result) + str(len(data))
+
+    indices = range(len(data))
+    original = trace(data, indices)
+    yield original
+    for grammar in oracle.GRAMMARS:
+        if not grammar.search(data):
+            yield original
+        else:
+            projected = oracle.View(data, indices, grammar)
+            yield trace(projected.raw, projected.origins)
+
+
+def mixed_streams():
+    for value in (b"\xc3\xa9", b"\xed\x9f\xbf", b"\xf0\x9f\x98\x80", b"\xe0\x80\x80",
+                  b"\xf4\x90\x80\x80", b"\xed\xa0\x80", b"\xf0\x90\x80"):
+        for i in range(1, len(value)):
+            for gap in (b"\x02", b"\x0301,2", b"\x04ABCDEF", b"\x04F", b"\x00", b"\x1d\x0f"):
+                yield b"\x80a\x00" + value[:i] + gap + value[i:] + b"\xff\xc2\x85\xe2\x82"
 
 
 def verify(executable, name, iterable):
     counts = Counter()
     rows = iter(iterable)
+    # Exercise allocation failures once per suite group, not for each transport batch.
+    env = dict(os.environ)
+    env.pop('STRIPEMOJI_BATCH_ONLY', None)
     while True:
         batch = list(islice(rows, 8192))
         if not batch:
             break
         request = "".join(f"{mode}{prefix.hex()}:{data.hex()}\n"
                           for data, mode, prefix, _ in batch).encode()
-        proc = subprocess.run([executable], input=request, capture_output=True)
+        proc = subprocess.run([executable], input=request, capture_output=True, env=env)
+        env['STRIPEMOJI_BATCH_ONLY'] = '1'
         if proc.returncode:
             raise RuntimeError(f"{name}, after {sum(counts.values())} rows: {proc.stderr!r}")
         lines = proc.stdout.decode("ascii").splitlines()
         require(len(lines) == len(batch), f"{name}: missing driver results")
         for (data, mode, alias, case), line in zip(batch, lines):
-            status, cp, width, replacement = line.split(" ")
+            status, *traces, replacement = line.split(" ")
             output = data if status == "unchanged" else bytes.fromhex(replacement)
-            if (int(cp), int(width)) != decoded_first(data):
+            if traces != list(streams(data)):
                 raise AssertionError(f"{name}: decoder mismatch on {data[:20]!r}")
             if name == "scalars":
                 # Singletons are completely determined by the source property.
@@ -190,6 +218,7 @@ def broken():
 
 
 def suites():
+    yield "mixed_streams", raw(mixed_streams())
     yield "contract", fixtures()
     yield "regressions", regressions()
     yield "corpus", raw(row.text for row in read_corpus())
