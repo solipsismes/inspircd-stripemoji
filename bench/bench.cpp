@@ -100,7 +100,10 @@ void measure(const Work& item, size_t n)
     std::cout << item.name << ',' << n << ',' << allocations << ',' << bytes << '\n';
 #else
     using Clock = std::chrono::steady_clock;
-    const size_t batch = std::max<size_t>(1, 1024 / n);
+    // The ASCII fast path takes only a few nanoseconds on short inputs.
+    // Aggregate enough work to keep a sample well above timer resolution.
+    const size_t batch_bytes = Bytes(item.name) == "ascii" ? 262144 : 1024;
+    const size_t batch = std::max<size_t>(1, batch_bytes / n);
     const size_t samples = n <= 4096 ? 301 : 101;
     auto run = [&] {
         for (size_t j = 0; j < batch; ++j)
