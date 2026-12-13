@@ -50,7 +50,7 @@ def run(root):
     samples = []
     for group, items in suites():
         if group in ("contract", "regressions", "guard_boundaries", "malformed_and_boundaries",
-                     "mixed_streams", "links", "formatting", "message_policy"):
+                     "mixed_streams", "utf8_thresholds", "links", "formatting", "message_policy"):
             samples.extend(items)
     samples.append((b"\\x0312,34Z", "R", b"", None))
     link(objects)

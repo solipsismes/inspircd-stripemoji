@@ -218,6 +218,13 @@ def broken():
 
 
 def suites():
+    # E0 90 80 encodes U+0400 in three bytes. Reject each overlong byte
+    # independently, including when a control vanishes in a projected view.
+    yield "utf8_thresholds", raw(
+        prefix + bytes.fromhex(value) + b"\x00z"
+        for prefix in (b"", b"\x80x")
+        for value in ("e0 8f bf", "e0 90 80", "e0 9f bf", "e0 a0 80",
+                      "e0 02 90 80", "f0 8f bf bf", "f0 90 80 80", "f4 90 80 80"))
     yield "mixed_streams", raw(mixed_streams())
     yield "guard_boundaries", iter([
         ("http😀: http:".encode(), "R", b"", None),
