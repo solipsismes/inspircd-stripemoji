@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from corpus import DEFAULT, read_corpus
+from tests.corpus import DEFAULT, read_corpus
 
 FIXTURES = Path(__file__).with_name("fixtures") / "contract.json"
 WHITE_SPACE = (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0x85, 0xA0, 0x1680,
