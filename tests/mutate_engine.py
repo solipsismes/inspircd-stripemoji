@@ -52,7 +52,7 @@ def run(root):
         if group in ("contract", "regressions", "guard_boundaries", "malformed_and_boundaries",
                      "mixed_streams", "utf8_thresholds", "links", "formatting", "message_policy"):
             samples.extend(items)
-    samples.append((b"\\x0312,34Z", "R", b"", None))
+    samples.append((b"\x0312,34Z", "R", b"", None))
     link(objects)
     verify(driver, "baseline", samples)
     survived = []
