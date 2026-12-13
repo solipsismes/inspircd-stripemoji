@@ -155,5 +155,11 @@ def message(source, cmd="PRIVMSG", alias=b"", eligible=True):
         return "unchanged", source
     status, replacement = body(match[2])
     if status in ("unchanged", "changed"):
-        return status, match[1] + replacement + match[3]
+        result = match[1] + replacement + match[3]
+        if status == "changed" and alias:
+            for frame in (source, result):
+                if any(View(frame, list(range(len(frame))), g).fantasy(alias)
+                       for g in [None, *GRAMMARS]):
+                    return "alias", b""
+        return status, result
     return status, b""

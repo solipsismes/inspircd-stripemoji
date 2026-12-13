@@ -162,6 +162,19 @@ def messages():
                     yield ("\x01" + cmd + body + trailer).encode(), mode, b"!", None
 
 
+def regressions():
+    # Prefix matching is on the full frame. An ordinary ! in the action payload
+    # is not the first command token, but a prefix including SOH can match it.
+    for prefix, status in ((b"\x01", "alias"), (b"\x01ACT", "alias"), (b"!", "changed")):
+        source = "\x01ACTION !go😀\x01".encode()
+        case = {"id": "framed-alias", "in": source.decode()}
+        if status == "alias":
+            case["deny"] = "unsafe"
+        else:
+            case["out"] = "\x01ACTION !go\x01"
+        yield source, "P", prefix, case
+
+
 def broken():
     emoji = "😀".encode()
     for seq in ("80", "bf", "c0 af", "c1 81", "e0 80 80", "ed a0 80", "ed bf bf", "f0 80 80 80",
@@ -178,6 +191,7 @@ def broken():
 
 def suites():
     yield "contract", fixtures()
+    yield "regressions", regressions()
     yield "corpus", raw(row.text for row in read_corpus())
     yield "terminals", raw(sorted(oracle.WORDS))
     yield "variations", raw("".join(chr(int(x, 16)) for x in field.split())

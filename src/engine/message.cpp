@@ -3,21 +3,12 @@
 
 namespace stripemoji
 {
-Result message(std::string_view text, Command command, bool eligible,
-               std::string_view fantasy_prefix) noexcept
+namespace
 {
-    if (!eligible || command == Command::Other)
-        return {};
-
+Result framed(std::string_view text, Command command) noexcept
+{
     if (text.find('\x01') == std::string_view::npos)
-    {
-        Result result = filter(text);
-        if (command == Command::Privmsg && result.outcome == Outcome::Changed &&
-            (potential_fantasy(text, fantasy_prefix) ||
-             potential_fantasy(result.replacement, fantasy_prefix)))
-            return {Outcome::Ambiguous, Reason::Fantasy, {}};
-        return result;
-    }
+        return filter(text);
 
     // Only a single, optionally unterminated PRIVMSG ACTION is editable.
     constexpr std::string_view action = "ACTION";
@@ -45,6 +36,22 @@ Result message(std::string_view text, Command command, bool eligible,
             return {Outcome::Ambiguous, Reason::Resource, {}};
         }
     }
+    return result;
+}
+}
+
+Result message(std::string_view text, Command command, bool eligible,
+               std::string_view fantasy_prefix) noexcept
+{
+    if (!eligible || command == Command::Other)
+        return {};
+
+    // The alias hook sees the full message, including any CTCP wrapper.
+    Result result = framed(text, command);
+    if (command == Command::Privmsg && result.outcome == Outcome::Changed &&
+        (potential_fantasy(text, fantasy_prefix) ||
+         potential_fantasy(result.replacement, fantasy_prefix)))
+        return {Outcome::Ambiguous, Reason::Fantasy, {}};
     return result;
 }
 }
