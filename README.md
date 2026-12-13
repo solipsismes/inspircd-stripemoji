@@ -1,20 +1,24 @@
 # inspircd-stripemoji
 
-A third-party emoji removal module planned for InspIRCd 4.12.1. **Milestones 1 and 2 only.** This branch provides the contract, Unicode inputs, table generator and verification tools. It has no runnable IRC module or filtering engine.
+A third-party emoji removal module planned for InspIRCd 4.12.1. **Milestone 3.** This branch includes a standalone C++17 filtering engine, pinned Unicode data, generator, independent reference matcher and test driver. No loadable IRC module is available yet.
 
 - [Architecture and filtering contract](docs/architecture.md)
 - [URL recognition, formatting and hook interactions](docs/safety.md)
-- [Review checkpoint, measurements and commands](docs/checkpoint.md)
+- [Standalone engine, runtime results and reproduction](docs/milestone-3.md)
+- [Milestones 1 and 2 checkpoint](docs/checkpoint.md)
 - [Unicode manifest](data/unicode/18.0.0/manifest.json) and [generated statistics](generated/stats.json)
 - [Contract fixtures](tests/fixtures/README.md)
 
-From the repository root, use Python 3.9 or later with the standard library. The following checks require no downloads.
+From the repository root, use a C++17 compiler and Python 3.9 or later with the standard library. The final command runs the native differential suite. No downloads are required.
 
 ```sh
 python3 tests/corpus.py
 python3 -m tools.generate --check
 python3 -m unittest discover -s tests -v
 python3 -m tests.mutate_generator
+work=$(mktemp -d)
+c++ -std=c++17 -O2 -Wall -Wextra -pedantic -Isrc/engine src/engine/*.cpp tests/engine_driver.cpp -o "$work/driver"
+python3 -m tests.engine "$work/driver"
 ```
 
 Use `python3 -m tools.generate` to regenerate the two committed artifacts, or specify an empty destination with `--output DIRECTORY`. The generator validates the raw inputs and license before parsing. Review a diff before accepting new data.

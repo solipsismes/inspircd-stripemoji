@@ -1,6 +1,6 @@
 # URL integrity and unsafe edits
 
-This is the policy revision 1 specification for review. No URL scanner, formatting parser, alias guard or adapter has been implemented. Tests of fixture structure cannot demonstrate runtime behavior.
+Policy revision 1 was approved at the review of `dc582da`. The [standalone engine](milestone-3.md) implements these checks. Configuration, server metadata, response transmission and module ordering remain future integration work.
 
 ## URL recognition
 
@@ -19,7 +19,7 @@ False positives include decimals, filenames, code, emoticons near dots and emoji
 
 ## Decisions and diagnostics
 
-Determine eligibility and framing before any edit. For supported messages compute a candidate privately. If no raw removal occurs, retain the original unless the proposed formatting guard detects a hidden match. Preserve already whitespace-only payloads. For changed payloads check empty/White_Space first, then URL integrity, then malformed-byte recombination and newly removable matches in the single verification scan, then formatting and fantasy guards. A verification scan identifies conflicts only. Never delete again. A denial applies to the whole selected target, including the ACTION frame. Do not send an echo or insert a history item.
+Determine eligibility and framing before any edit. For supported messages compute a candidate privately. If no raw removal occurs, retain the original unless the formatting guard detects a hidden match. Preserve already whitespace-only payloads. For changed payloads check empty/White_Space first, then URL integrity, then malformed-byte recombination and newly removable matches in the single verification scan, then formatting and fantasy guards. A verification scan identifies conflicts only. Never delete again. A denial applies to the whole selected target, including the ACTION frame. Do not send an echo or insert a history item.
 
 | Outcome | PRIVMSG response | NOTICE response |
 | --- | --- | --- |
@@ -29,11 +29,11 @@ Determine eligibility and framing before any edit. For supported messages comput
 
 For nonempty rejections use [IRCv3::Replies::Fail with SendIfCap](https://github.com/inspircd/inspircd/blob/v4.12.1/include/modules/ircv3_replies.h) for PRIVMSG. Use the indicated code and description for standard-replies, otherwise a server notice with the description. Never reflect message text, URLs or secrets. If reporting itself fails, still deny safely. Original core command errors remain separate.
 
-## Formatting investigation and proposed mitigation
+## Formatting investigation and approved mitigation
 
 A simple scalar trie treats a formatting byte as a break. For example, U+2764, bold, VS16 can survive unchanged, then become an emoji when a client hides bold. A modifier or joiner can also be separated from its base, and protected VS15 pairs can be split. [IRC formatting conventions](https://modern.ircdocs.horse/formatting.html) and the [4.12.1 StripColor implementation](https://github.com/inspircd/inspircd/blob/v4.12.1/src/helperfuncs.cpp#L98-L145) do not consume exactly the same bytes. In particular, the latter accepts up to five decimal/comma bytes after 03 or thirteen hexadecimal/comma bytes after 04. Deletion can make a surviving digit become part of a color code.
 
-**For review before runtime implementation.** Keep all formatting bytes. Compare removal spans in raw input with two read-only views skipping controls. Both views skip 02 bold, 0F reset, 11 monospace, 16 reverse, 1D italic, 1E strikethrough and 1F underline (hexadecimal). One mirrors the core's 03 and 04 behavior above. The other skips 03 followed by an optional one- or two-digit foreground, then an optional comma and one or two background digits if a foreground exists. For 04 accept exactly six hex digits per color with the same optional comma/background rule. Leave incomplete arguments as text. Never consume a dangling comma as part of the second grammar.
+**Standalone guard.** Keep all formatting bytes. Compare removal spans in raw input with two read-only views skipping controls. Both views skip 02 bold, 0F reset, 11 monospace, 16 reverse, 1D italic, 1E strikethrough and 1F underline (hexadecimal). One mirrors the core's 03 and 04 behavior above. The other skips 03 followed by an optional one- or two-digit foreground, then an optional comma and one or two background digits if a foreground exists. For 04 accept exactly six hex digits per color with the same optional comma/background rule. Leave incomplete arguments as text. Never consume a dangling comma as part of the second grammar.
 
 Reject as unsafe if the sets of original scalar bytes selected for deletion differ, a formatting token changes its original byte membership, projection recombines malformed fragments or the projected result exposes another removable match. Apply URL checks in all views. Preserve separated emoji components when they are legitimate text by refusing ambiguous edits instead of guessing at display. Matching removals across views may proceed with every original formatting byte intact. This includes a formatting control surviving alone, which is outside White_Space. No global color stripping. Streaming views need a constant number of monotone cursors and bounded token buffers. Test very long control runs for linear work. Unrecognized controls and other rendering grammars remain a limitation.
 
@@ -41,7 +41,7 @@ Reject as unsafe if the sets of original scalar bytes selected for deletion diff
 
 [Alias](https://github.com/inspircd/inspircd/blob/v4.12.1/src/modules/m_alias.cpp#L202-L264) parses the first space-delimited token of a local channel PRIVMSG after delivery. It reads a configurable fantasy prefix, default `!`. Deleting an emoji can reveal a command or change its name or arguments. Post-message interception is too late.
 
-**For review before runtime implementation.** When alias is loaded, read the configured fantasy prefix on load and rehash. For channel PRIVMSG reject an edit if the first nonempty ASCII-space-delimited token in either input or output starts with that exact prefix and has a nonempty command suffix, in raw or either projected view. This covers `😀!help`, `!h😀elp` and changes to arguments, at the cost of blocking unconfigured command names. Do not infer bot command languages or apply this guard to private chat. A different module can still implement arbitrary commands. The adapter will need to pass the relevant policy context to an independently testable guard.
+**Future adapter.** When alias is loaded, read the configured fantasy prefix on load and rehash. For channel PRIVMSG reject an edit if the first nonempty ASCII-space-delimited token in either input or output starts with that exact prefix and has a nonempty command suffix, in raw or either projected view. This covers `😀!help`, `!h😀elp` and changes to arguments, at the cost of blocking unconfigured command names. Do not infer bot command languages or apply this guard to private chat. A different module can still implement arbitrary commands. The standalone message helper accepts a prefix from the caller. It checks the complete original and rebuilt frame, so the first token of an ACTION includes the initial SOH. Only the future adapter can know when the guard applies.
 
 **Unverified release gates.** Test real ordering on the exact packaged daemon. Use isolated trace instrumentation or a test-only observer module and transcript assertions. Record entry order, decision, length and fixture ID without logging content. Vary load and reload order, run with earlier ALLOW and DENY probes, and compare to a no-module baseline.
 

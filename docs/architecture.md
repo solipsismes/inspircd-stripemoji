@@ -2,7 +2,7 @@
 
 **Approved architecture · policy revision 1 · InspIRCd 4.12.1 · Debian 13 amd64**
 
-This document incorporates the review of commit `8d7e782`. The [URL and safety contract](safety.md) specifies the boundary rules and flags mitigations awaiting independent review. Static findings describe the inspected artifacts. The runtime requirements below are acceptance criteria for later milestones. No engine, load test, benchmark or deployment is included in this checkpoint.
+This document incorporates the review of commit `8d7e782`. The review of `dc582da` approved the [URL, formatting and fantasy-command decisions](safety.md). The [Milestone 3 report](milestone-3.md) describes the standalone implementation. InspIRCd integration, runtime module ordering and release validation are future requirements.
 
 ## 1. Recommendation and scope
 
@@ -129,7 +129,7 @@ Under [UTS #51 ED-17a through ED-19](https://www.unicode.org/reports/tr51/tr51-3
 
 ## 6. Engine and table design
 
-**Interface.** The engine accepts a length-delimited byte view and returns unchanged, changed, empty/whitespace, URL conflict or ambiguous, with an owned replacement only when needed. It has no IRC types, global mutable state, network access, locale dependency or logging. The adapter owns framing and policy on delivery. The engine is independently testable on macOS and Linux.
+**Interface.** The engine accepts a length-delimited byte view and returns Unchanged, Changed, Empty or Ambiguous, with an owned replacement only when needed. It has no IRC types, global mutable state, network access, locale dependency or logging. A pure helper handles framing and fantasy prefix checks. The future adapter owns eligibility, alias configuration and delivery. A URL conflict is an Ambiguous result with a distinct reason. The engine is independently testable on macOS and Linux.
 
 | Candidate | Trade-off |
 | --- | --- |
@@ -139,7 +139,7 @@ Under [UTS #51 ED-17a through ED-19](https://www.unicode.org/reports/tr51/tr51-3
 | Minimized automaton or double-array trie | May save space. Construction, review and upgrade diffs are harder. Revisit only after measuring. |
 | **Flat scalar trie plus sorted intervals** | Shared prefixes, deterministic layout, no runtime construction. Choose this for the first implementation. |
 
-Store immutable nodes with terminal flags and edge offsets/counts, and sorted edges with a scalar and child index. Use binary search for sparse transitions and disjoint intervals for properties. Store text-variation protection separately. Derive and check integer widths, counts, maximum depth and maximum encoded length during generation. Never assume a 16-bit index fits.
+Store immutable nodes with terminal flags and edge offsets/counts, and sorted scalar edges with child index equal to the edge index plus one. Use binary search for sparse transitions and disjoint intervals for properties. Store text-variation protection separately. Derive and check integer widths, counts, maximum depth and maximum encoded length during generation. Never assume a 16-bit index fits.
 
 1. Return immediately for a wholly ASCII body. In mixed input check ASCII keycap starters before skipping ASCII. UTF-8 decoding is local and bounds checked.
 2. Walk the trie using bounded lookahead, remembering the deepest eligible terminal. Reject paths through protected text pairs. Treat the single optional legacy VS16 before a modifier as a bounded input variation. Count extra input in the generated lookahead bound. Never drop a failed lookahead.
@@ -230,4 +230,4 @@ Never let a standard exception escape the module boundary, including the diagnos
 5. **Integrate and verify.** Build only the third-party module, check the ABI and load it against the exact upstream package. Run single-server and linked-server tests and record the results.
 6. **Prepare distribution.** Document reproducible builds, tests, limitations and upgrade procedure. Validate the self-contained contrib artifact and licensing. Keep implementation work on dedicated branches with atomic commits. Merging, publishing and production deployment require separate direction.
 
-**Review gate.** Stop after the data generator, independent corpus reader and reproducibility tests. Await independent review before implementing the standalone engine or IRC adapter.
+**Review gate.** Stop after the standalone engine and deterministic differential suite. Hardening and adapter development require subsequent approval.
