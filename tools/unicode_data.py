@@ -81,6 +81,7 @@ def verified_inputs(directory=DATA, license_path=LICENSE):
 
 def records(files, name):
     lines = files[name].decode("utf-8").splitlines()
+    require(lines, f"{name}: empty Unicode input")
     title = "PropList-18.0.0.txt" if name == "PropList.txt" else name
     require(lines[:1] == [f"# {title}"], f"{name}: wrong title or release")
     if name != "PropList.txt":

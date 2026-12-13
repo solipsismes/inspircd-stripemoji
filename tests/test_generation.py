@@ -77,6 +77,16 @@ class Inputs(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, reason):
                     data.read_release(bad)
 
+    def test_empty_and_truncated_files_without_checksum_gate(self):
+        for name in data.FILES:
+            with self.subTest(name=name):
+                with self.assertRaisesRegex(ValueError, "empty Unicode input"):
+                    list(data.records({name: b""}, name))
+                for bad in (b"\n", self.files[name].splitlines()[0],
+                            self.files[name].rsplit(b"#", 1)[0]):
+                    with self.assertRaises(ValueError):
+                        list(data.records({name: bad}, name))
+
     def test_invalid_utf8(self):
         bad = dict(self.files)
         bad["emoji-data.txt"] += b"\xff"
