@@ -93,6 +93,13 @@ void verify_helpers()
     require(!potential_fantasy("!go", "?"), "different prefix");
     require(detail::url_conflict("https://a/😀", "https://a/", detail::View::Raw), "URL edit");
     require(!detail::url_conflict("😀 https://a", " https://a", detail::View::Raw), "URL shift");
+    require(detail::formatting("\x02", detail::View::Raw) == 0, "raw control");
+    require(!potential_fantasy("! help", "! "), "space in alias prefix");
+    require(potential_fantasy("\x03" "123!help", "3!"), "conventional color alias");
+    // Defensive checks with deliberately invalid replacements. Real emoji edits
+    // must never drop a formatting token or splice an equal-width URL.
+    require(detail::formatting_changed("\x02x", "x", detail::View::Core), "lost token");
+    require(detail::url_conflict("a.😀b more", "a.bxxxx", detail::View::Raw), "spliced URL");
 #ifndef STRIPEMOJI_NO_INTERPOSE
     size_t failures = 0;
     for (size_t length : {16u, 32u, 256u, 4096u, 65536u})

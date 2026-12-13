@@ -219,6 +219,14 @@ def broken():
 
 def suites():
     yield "mixed_streams", raw(mixed_streams())
+    yield "guard_boundaries", iter([
+        ("http😀: http:".encode(), "R", b"", None),
+        (b"\xc3\x02\xa9" + "😀".encode(), "R", b"", None),
+        ("a😀\U000e0067\U000e007fb".encode(), "R", b"", None),
+        ("a😀\U000e0067b".encode(), "R", b"", None),
+        ("\x01ACTIVE 😀\x01".encode(), "P", b"", None),
+        ("\x03123!help😀".encode(), "P", b"3!", None),
+    ])
     yield "contract", fixtures()
     yield "regressions", regressions()
     yield "corpus", raw(row.text for row in read_corpus())
