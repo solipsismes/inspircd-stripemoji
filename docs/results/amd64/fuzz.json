@@ -1,0 +1,74 @@
+[
+  {
+    "target": "raw",
+    "seed": 42001,
+    "seed_files": 5737,
+    "evolved_files": 340,
+    "evolved_bytes": 14761,
+    "executions": 17697,
+    "seconds": 21,
+    "edges": 385,
+    "features": 1766,
+    "peak_mib": 135
+  },
+  {
+    "target": "unicode",
+    "seed": 42002,
+    "seed_files": 5391,
+    "evolved_files": 316,
+    "evolved_bytes": 11881,
+    "executions": 12500,
+    "seconds": 21,
+    "edges": 393,
+    "features": 1763,
+    "peak_mib": 138
+  },
+  {
+    "target": "malformed",
+    "seed": 42003,
+    "seed_files": 494,
+    "evolved_files": 303,
+    "evolved_bytes": 12852,
+    "executions": 8560,
+    "seconds": 21,
+    "edges": 388,
+    "features": 1826,
+    "peak_mib": 76
+  },
+  {
+    "target": "formatting",
+    "seed": 42004,
+    "seed_files": 238,
+    "evolved_files": 296,
+    "evolved_bytes": 12009,
+    "executions": 4477,
+    "seconds": 21,
+    "edges": 388,
+    "features": 1892,
+    "peak_mib": 69
+  },
+  {
+    "target": "url",
+    "seed": 42005,
+    "seed_files": 818,
+    "evolved_files": 280,
+    "evolved_bytes": 10555,
+    "executions": 4696,
+    "seconds": 21,
+    "edges": 424,
+    "features": 1904,
+    "peak_mib": 80
+  },
+  {
+    "target": "ctcp",
+    "seed": 42006,
+    "seed_files": 439,
+    "evolved_files": 321,
+    "evolved_bytes": 11693,
+    "executions": 7039,
+    "seconds": 21,
+    "edges": 500,
+    "features": 2085,
+    "peak_mib": 81
+  }
+]

@@ -1,0 +1,212 @@
+{
+  "filter.cpp": {
+    "branches": {
+      "count": 60,
+      "covered": 60,
+      "notcovered": 0,
+      "percent": 100
+    },
+    "functions": {
+      "count": 5,
+      "covered": 5,
+      "percent": 100
+    },
+    "instantiations": {
+      "count": 5,
+      "covered": 5,
+      "percent": 100
+    },
+    "lines": {
+      "count": 97,
+      "covered": 97,
+      "percent": 100
+    },
+    "mcdc": {
+      "count": 0,
+      "covered": 0,
+      "notcovered": 0,
+      "percent": 0
+    },
+    "regions": {
+      "count": 70,
+      "covered": 70,
+      "notcovered": 0,
+      "percent": 100
+    }
+  },
+  "guards.cpp": {
+    "branches": {
+      "count": 126,
+      "covered": 126,
+      "notcovered": 0,
+      "percent": 100
+    },
+    "functions": {
+      "count": 12,
+      "covered": 12,
+      "percent": 100
+    },
+    "instantiations": {
+      "count": 12,
+      "covered": 12,
+      "percent": 100
+    },
+    "lines": {
+      "count": 126,
+      "covered": 126,
+      "percent": 100
+    },
+    "mcdc": {
+      "count": 0,
+      "covered": 0,
+      "notcovered": 0,
+      "percent": 0
+    },
+    "regions": {
+      "count": 133,
+      "covered": 133,
+      "notcovered": 0,
+      "percent": 100
+    }
+  },
+  "message.cpp": {
+    "branches": {
+      "count": 36,
+      "covered": 36,
+      "notcovered": 0,
+      "percent": 100
+    },
+    "functions": {
+      "count": 2,
+      "covered": 2,
+      "percent": 100
+    },
+    "instantiations": {
+      "count": 2,
+      "covered": 2,
+      "percent": 100
+    },
+    "lines": {
+      "count": 39,
+      "covered": 39,
+      "percent": 100
+    },
+    "mcdc": {
+      "count": 0,
+      "covered": 0,
+      "notcovered": 0,
+      "percent": 0
+    },
+    "regions": {
+      "count": 48,
+      "covered": 48,
+      "notcovered": 0,
+      "percent": 100
+    }
+  },
+  "scan.cpp": {
+    "branches": {
+      "count": 194,
+      "covered": 194,
+      "notcovered": 0,
+      "percent": 100
+    },
+    "functions": {
+      "count": 15,
+      "covered": 15,
+      "percent": 100
+    },
+    "instantiations": {
+      "count": 15,
+      "covered": 15,
+      "percent": 100
+    },
+    "lines": {
+      "count": 176,
+      "covered": 176,
+      "percent": 100
+    },
+    "mcdc": {
+      "count": 0,
+      "covered": 0,
+      "notcovered": 0,
+      "percent": 0
+    },
+    "regions": {
+      "count": 222,
+      "covered": 222,
+      "notcovered": 0,
+      "percent": 100
+    }
+  },
+  "scan.h": {
+    "branches": {
+      "count": 2,
+      "covered": 2,
+      "notcovered": 0,
+      "percent": 100
+    },
+    "functions": {
+      "count": 3,
+      "covered": 3,
+      "percent": 100
+    },
+    "instantiations": {
+      "count": 3,
+      "covered": 3,
+      "percent": 100
+    },
+    "lines": {
+      "count": 3,
+      "covered": 3,
+      "percent": 100
+    },
+    "mcdc": {
+      "count": 0,
+      "covered": 0,
+      "notcovered": 0,
+      "percent": 0
+    },
+    "regions": {
+      "count": 8,
+      "covered": 8,
+      "notcovered": 0,
+      "percent": 100
+    }
+  },
+  "total": {
+    "branches": {
+      "count": 418,
+      "covered": 418,
+      "notcovered": 0,
+      "percent": 100
+    },
+    "functions": {
+      "count": 37,
+      "covered": 37,
+      "percent": 100
+    },
+    "instantiations": {
+      "count": 37,
+      "covered": 37,
+      "percent": 100
+    },
+    "lines": {
+      "count": 441,
+      "covered": 441,
+      "percent": 100
+    },
+    "mcdc": {
+      "count": 0,
+      "covered": 0,
+      "notcovered": 0,
+      "percent": 0
+    },
+    "regions": {
+      "count": 481,
+      "covered": 481,
+      "notcovered": 0,
+      "percent": 100
+    }
+  }
+}

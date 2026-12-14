@@ -1,0 +1,19 @@
+{
+  "license": "GPL-2.0-only AND Unicode-3.0",
+  "milestone_5_binary_sha256_not_included": "41f24718c6f6b15d511633581313eca41d5f56dbfd1340f0ac91bf100d15fd82",
+  "sha256": {
+    "4/m_stripemoji.cpp": "053fb0af41b9a51e174ec2036d751612eb24345a39a2ff021387b6ad15b7bd5e",
+    "inspircd-stripemoji-0.1.0-rc.1.tar": "fefeab653dc7abf4a983855b3798d12e865063b433513aa11a16989b7fabff51"
+  },
+  "source_revision": "8eea8d5ca43e6b6e06e95a4b82fcfc2d8f79dc6f",
+  "target": {
+    "abi": 4012,
+    "architecture": "amd64",
+    "distribution": "InspIRCd-4.12.1-deb1",
+    "inspircd": "4.12.1~deb13u1",
+    "os": "Debian 13",
+    "package_sha256": "ab4e5d3a0784ea5952d6ce1cb05d3f612f7d896702cae4ebfa7ff647910815ed"
+  },
+  "unicode": "18.0.0",
+  "version": "0.1.0-rc.1"
+}

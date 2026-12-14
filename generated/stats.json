@@ -1,0 +1,21 @@
+{
+  "array_bytes": 123904,
+  "corpus_terminals": 5037,
+  "edges": 11959,
+  "header_bytes": 338197,
+  "header_sha256": "fc4d53e62c4353e1990e2f85b9ba6fd98b6c90c0558395b300d147a9a0e69122",
+  "intervals": 359,
+  "max_fanout": 1447,
+  "max_scalars": 12,
+  "max_utf8_bytes": 41,
+  "nodes": 11960,
+  "property_counts": {
+    "Emoji_Modifier": 5,
+    "Emoji_Modifier_Base": 136,
+    "Emoji_Presentation": 1228,
+    "Regional_Indicator": 26,
+    "Text_Variation_Base": 371,
+    "White_Space": 25
+  },
+  "terminals": 9779
+}
