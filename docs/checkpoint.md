@@ -1,10 +1,12 @@
 # Milestones 1 and 2 review checkpoint
 
-Branch `feature/stripemoji-engine` starts at reviewed commit `8d7e782`. The contract and provenance are in `4008dc5`, the corpus reader and fixtures in `56ffc83`, the remaining inputs in `0ac2d7d` and the generator, generated files and tests in `0230cc9`. This report follows those changes. No runtime engine or adapter is present.
+> Historical results for this checkpoint. See [current deployment limits](compatibility.md) and [release status](release.md).
+
+Branch `feature/stripemoji-engine` starts at reviewed commit `8d7e782`. The contract and provenance are in `4008dc5`, the corpus reader and fixtures in `56ffc83`, the remaining inputs in `0ac2d7d` and the generator, generated files and tests in `0230cc9`. This report follows those changes. This checkpoint predates runtime implementation.
 
 ## What to review
 
-The [architecture](architecture.md) incorporates the approved local-ingress, service metadata, CTCP, whitespace, URL, text presentation, fragment and delivery rules. [Safety decisions](safety.md) define lexical URL protection and the proposed formatting and fantasy-command safeguards. The latter two remain review items. In particular, rejecting any change in a URL-containing run can block nearby punctuation or emoji. Formatting disagreement and alias protection may reject valid chat. Hook order and moderation equivalence cannot be settled by these tests.
+The [architecture](architecture.md) incorporates the approved local-ingress, service metadata, CTCP, whitespace, URL, text presentation, fragment and delivery rules. [Safety decisions](safety.md) define lexical URL protection and the proposed formatting and fantasy-command safeguards. Both were subsequently approved. In particular, rejecting any change in a URL-containing run can block nearby punctuation or emoji. Formatting disagreement and alias protection may reject valid chat. Hook order and moderation equivalence cannot be settled by these tests.
 
 The [fixture file](../tests/fixtures/contract.json) has 84 explicit cases, including 11 safety proposals marked for review. The case iterator adds 75 independent whitespace cases. All 159 are expectations. Only their structure and byte-subsequence consistency have been checked. No protocol simulation or filtering has run.
 

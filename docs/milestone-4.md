@@ -1,5 +1,7 @@
 # Milestone 4 — standalone engine hardening
 
+> Historical results for this checkpoint. See [current deployment limits](compatibility.md) and [release status](release.md).
+
 Branch `feature/stripemoji-engine` continues from `f6f9118`. The [standalone C++17 engine](milestone-3.md) and its filtering policy are unchanged. This checkpoint exercises it on two ARM64 systems. It covers neither native AMD64 nor InspIRCd module compatibility.
 
 ## Environments used
@@ -207,7 +209,7 @@ python3 bench/run.py "$work/repeat" --cpu 2
 
 ARM64 tests leave native AMD64 portability, packaging, binary compatibility and actual IRC behavior open. Coverage and short fuzz campaigns cannot exclude rare inputs or allocator failures. Client-specific rendering, URL false positives, unrecognized links, ambiguous CTCP frames and moderation or alias interactions remain subject to the [safety contract](safety.md). The measured costs exclude command parsing, multi-target fan-out, other modules, diagnostics and network delivery.
 
-**Milestone 5 proposal only, pending review and authorization**
+**Original Milestone 5 proposal**
 
 1. Use a separately provisioned isolated native AMD64 Debian 13 environment. Verify CPU architecture, package and source hashes, toolchain, enabled extras and stock daemon digest against the [build plan](architecture.md). Repeat standalone checks there and establish a local performance baseline.
 2. Build the thin adapter in a disposable tree against pristine 4.12.1 sources with matching package flags. Inspect ELF exports, libraries, ABI 4012 and version. Validate actual loading against the unchanged official upstream Debian package with a synthetic loopback configuration.

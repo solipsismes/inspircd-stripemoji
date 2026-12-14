@@ -1,5 +1,7 @@
 # Milestone 5 — native AMD64 integration review
 
+> Historical results for this checkpoint. See [current deployment limits](compatibility.md) and [release status](release.md).
+
 Branch `feature/stripemoji-engine` continues from `bf6bd2d`. This checkpoint covers the third-party adapter and isolated tests against the unmodified upstream daemon. No production configuration, credentials or private infrastructure identifiers are required.
 
 ## Environment and isolation
@@ -150,11 +152,11 @@ debian python3 -m tests.irc.stock_registration
 
 The first smoke build ran between the native coverage and fuzz stages. The reproduction sequence places it after native verification so no manual scheduling is necessary. A preliminary stock baseline, link smoke check, initial 11-test wire run and five-test hook run preceded the final combined suite. No compiler or fuzzer ran during benchmark timing. Host monitoring used `free -m`, `df -m /` and `cat /proc/loadavg`. The lowest sampled available RAM was 317 MiB. The cgroup reported zero OOM events and zero OOM kills. Host firewall rule listings remained stable during testing.
 
-All IRC daemons exited before the container was stopped. Podman escalated the stop of the idle sleep process to SIGKILL after eight seconds. Container exit 137 belongs to that idle process. The container, image and named workspace volume were retained. To resume the existing workspace use `podman start stripemoji5`. The ARM64 VM was left untouched.
+All IRC daemons exited before the container was stopped. Podman escalated the stop of the idle sleep process to SIGKILL after eight seconds. Container exit 137 belongs to that idle process. The container, image and named workspace volume were retained. Milestone 5.1 subsequently removed this container. The ARM64 VM was left untouched.
 
 ## Review decision and remaining gates
 
-The module loaded and executed against the pinned package. **Hold distribution** pending independent review of the upstream ASan finding, moderation and original-echo constraints and resource budgets. Only the tested local ingress policy with compatible ordering is supported by this evidence. Installing on every ingress server is necessary. The module cannot retroactively sanitize stored messages, control arbitrary client rendering, prevent a previous ALLOW, or guarantee that subsequent hooks preserve its result. Retain the conservative [URL, CTCP and formatting limits](safety.md). The measured timing discontinuity needs independent investigation before supporting unusually large lines.
+The module loaded and executed against the pinned package. The subsequent review considered the upstream ASan finding, moderation and original-echo constraints and resource budgets. Only the tested local ingress policy with compatible ordering is supported by this evidence. Installing on every ingress server is necessary. The module cannot retroactively sanitize stored messages, control arbitrary client rendering, prevent a previous ALLOW, or guarantee that subsequent hooks preserve its result. Retain the conservative [URL, CTCP and formatting limits](safety.md). Large lines remain outside the recommended envelope.
 
 The tests added permanent fixtures for the observed ordering and moderation limitations and a separate stock ASan reproducer. No change was made to the approved engine, upstream daemon or filtering contract. The initial test harness used an incorrect path tag and assumed successful SIGTERM returned zero. Source inspection corrected both before the final suite.
 

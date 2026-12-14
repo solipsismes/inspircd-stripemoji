@@ -1,6 +1,6 @@
 # URL integrity and unsafe edits
 
-Policy revision 1 was approved at the review of `dc582da`. The [standalone engine](milestone-3.md) implements these checks. Configuration, server metadata, response transmission and module ordering remain future integration work.
+Policy revision 1 was approved at the review of `dc582da`. The [standalone engine](milestone-3.md) implements these checks. The [adapter](../src/inspircd/m_stripemoji.cpp) handles configuration, server metadata and replies. See [verified combinations](compatibility.md).
 
 ## URL recognition
 
@@ -41,9 +41,9 @@ Reject as unsafe if the sets of original scalar bytes selected for deletion diff
 
 [Alias](https://github.com/inspircd/inspircd/blob/v4.12.1/src/modules/m_alias.cpp#L202-L264) parses the first space-delimited token of a local channel PRIVMSG after delivery. It reads a configurable fantasy prefix, default `!`. Deleting an emoji can reveal a command or change its name or arguments. Post-message interception is too late.
 
-**Future adapter.** When alias is loaded, read the configured fantasy prefix on load and rehash. For channel PRIVMSG reject an edit if the first nonempty ASCII-space-delimited token in either input or output starts with that exact prefix and has a nonempty command suffix, in raw or either projected view. This covers `😀!help`, `!h😀elp` and changes to arguments, at the cost of blocking unconfigured command names. Do not infer bot command languages or apply this guard to private chat. A different module can still implement arbitrary commands. The standalone message helper accepts a prefix from the caller. It checks the complete original and rebuilt frame, so the first token of an ACTION includes the initial SOH. Only the future adapter can know when the guard applies.
+**Adapter.** When alias is loaded, read the configured fantasy prefix on load and rehash. For channel PRIVMSG reject an edit if the first nonempty ASCII-space-delimited token in either input or output starts with that exact prefix and has a nonempty command suffix, in raw or either projected view. This covers `😀!help`, `!h😀elp` and changes to arguments, at the cost of blocking unconfigured command names. Do not infer bot command languages or apply this guard to private chat. A different module can still implement arbitrary commands. The standalone message helper accepts a prefix from the caller. It checks the complete original and rebuilt frame, so the first token of an ACTION includes the initial SOH. The adapter supplies the prefix only when the guard applies.
 
-**Unverified release gates.** Test real ordering on the exact packaged daemon. Use isolated trace instrumentation or a test-only observer module and transcript assertions. Record entry order, decision, length and fixture ID without logging content. Vary load and reload order, run with earlier ALLOW and DENY probes, and compare to a no-module baseline.
+**Integration regression checklist.** Test real ordering on the exact packaged daemon. Use isolated trace instrumentation or a test-only observer module and transcript assertions. Record entry order, decision, length and fixture ID without logging content. Vary load and reload order, run with earlier ALLOW and DENY probes, and compare to a no-module baseline.
 
 | Modules | Required checks |
 | --- | --- |

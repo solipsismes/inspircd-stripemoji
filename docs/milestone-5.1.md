@@ -96,4 +96,4 @@ clang++ -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Werror -pedantic -Isrc/engine src
 "$work/scale51" expanded > "$work/mac51.csv"
 ```
 
-Hold distribution for independent decisions on the stock sanitizer blocker, module combinations and line budget. After approval, Milestone 6 would document deployment prerequisites, compatibility exclusions, rollback, artifact verification, licensing and contrib packaging. No issue was submitted or release prepared.
+Review approved distribution preparation within the [compatibility limits](compatibility.md) and [line budget](performance.md). The upstream draft remains unsent.

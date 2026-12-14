@@ -2,7 +2,7 @@
 
 **Approved architecture · policy revision 1 · InspIRCd 4.12.1 · Debian 13 amd64**
 
-This document incorporates the review of commit `8d7e782`. The review of `dc582da` approved the [URL, formatting and fantasy-command decisions](safety.md). The [Milestone 3 report](milestone-3.md) describes the standalone implementation. The [Milestone 4 report](milestone-4.md) records ARM64 hardening results for the engine approved at `f6f9118`. The [Milestone 5 report](milestone-5.md) records package integration, observed hook order and unresolved release gates.
+This document incorporates the review of commit `8d7e782`. The review of `dc582da` approved the [URL, formatting and fantasy-command decisions](safety.md). The [Milestone 3 report](milestone-3.md) describes the standalone implementation. The [Milestone 4 report](milestone-4.md) records ARM64 hardening results for the engine approved at `f6f9118`. The [Milestone 5 report](milestone-5.md) records package integration, observed hook order and findings assessed in [Milestone 5.1](milestone-5.1.md).
 
 ## 1. Recommendation and scope
 
@@ -49,7 +49,7 @@ The core also enforces channel restrictions such as +n and +m in its own pre-mes
 
 **Verified.** [MessageDetailsImpl](https://github.com/inspircd/inspircd/blob/v4.12.1/src/coremods/core_message.cpp#L30-L96) recognizes a leading SOH (byte 01 hex) with a suitable second byte. Its parser tolerates a missing closing SOH and skips spaces when extracting the body. The [CTCP specification](https://modern.ircdocs.horse/ctcp#message-syntax) recommends accepting that missing terminator. [ACTION](https://modern.ircdocs.horse/ctcp#action) is user-visible PRIVMSG formatting.
 
-**Required.** Use the core's CTCP classification as a hint and validate the shape directly. Do not reconstruct a frame from the helper's trimmed views.
+**Required.** Validate the current byte shape directly. Do not reconstruct a frame from the helper's trimmed views.
 
 | Input | Action |
 | --- | --- |
@@ -129,7 +129,7 @@ Under [UTS #51 ED-17a through ED-19](https://www.unicode.org/reports/tr51/tr51-3
 
 ## 6. Engine and table design
 
-**Interface.** The engine accepts a length-delimited byte view and returns Unchanged, Changed, Empty or Ambiguous, with an owned replacement only when needed. It has no IRC types, global mutable state, network access, locale dependency or logging. A pure helper handles framing and fantasy prefix checks. The future adapter owns eligibility, alias configuration and delivery. A URL conflict is an Ambiguous result with a distinct reason. The engine is independently testable on macOS and Linux.
+**Interface.** The engine accepts a length-delimited byte view and returns Unchanged, Changed, Empty or Ambiguous, with an owned replacement only when needed. It has no IRC types, global mutable state, network access, locale dependency or logging. A pure helper handles framing and fantasy prefix checks. The adapter owns eligibility, alias configuration and delivery. A URL conflict is an Ambiguous result with a distinct reason. The engine is independently testable on macOS and Linux.
 
 | Candidate | Trade-off |
 | --- | --- |
@@ -156,17 +156,17 @@ Verify all hashes and headers before parsing. Expand documented ranges, validate
 
 ## 7. Repository and contribution plan
 
-**Layout including future runtime milestones**
+**Repository layout**
 
 | Path | Responsibility |
 | --- | --- |
-| `src/engine/filter.{h,cpp}` | Standalone decoder and filtering policy |
-| `src/inspircd/m_stripemoji.cpp` | Hook, framing, scope, delivery and diagnostics |
+| `src/engine/` | Decoder, filtering, framing and guards |
+| `src/inspircd/m_stripemoji.cpp` | Hook, scope, delivery and diagnostics |
 | `generated/emoji_tables.h` | Reviewed, reproducible constants |
 | `data/unicode/18.0.0/` | Versioned inputs and manifest. Unicode notice under LICENSES/ |
 | `tools/` | Verification, generation and packaging |
-| `tests/{unit,regression,corpus,property,fuzz,integration}/` | Fixtures, seeds, oracle and isolated protocol tests |
-| `bench/` and `ci/` | Benchmarks, pinned build environment and automation |
+| `tests/` | Fixtures, seeds, oracle and isolated protocol tests |
+| `bench/` and `tests/irc/` | Benchmarks, pinned build environment and automation |
 | `README.md`, `docs/`, `LICENSE`, `LICENSES/` | Public usage, policy, build and test procedures, GPL and data notices |
 
 **Verified constraint.** [InspIRCd's dependency scanner](https://github.com/inspircd/inspircd/blob/v4.12.1/make/calcdep.pl#L91-L118) supports a module directory. The [contrib index generator](https://github.com/inspircd/inspircd-contrib/blob/6a54b147296ef2d347725250f6ff429ae2b48c8b/regen-modules) indexes individual branch-level .cpp files. Follow the [contrib guidance](https://github.com/inspircd/inspircd-contrib#development) and [v4 censor example](https://github.com/inspircd/inspircd-contrib/blob/master/4/m_censor.cpp) for author, description and core dependency metadata.
@@ -192,10 +192,10 @@ Keep the canonical sources separate. For a future contrib submission, generate a
 2. Verify the archive and package pins above. Install the exact upstream .deb with its dependencies in a clean runtime guest with automatic service startup inhibited. Record the installed package revision and executable digest. The extracted daemon SHA-256 was `f5da9043281c04b7eed746712b8d5985f25bf5af38e182eb2f101fe219df4a79`.
 3. In a separate build tree, use pristine v4.12.1 sources. Stage the adapter, engine and generated header together under `src/modules/m_stripemoji/` with relative includes resolved. Leave all upstream source files untouched. Derive dependencies and hardening from the [Debian 13 profile](https://github.com/inspircd/package-builder/blob/ef28ca375cf1c6e54074e7627bcadea272d62ed9/deb/platforms/debian-13.sh) and [packaging rules](https://github.com/inspircd/package-builder/blob/ef28ca375cf1c6e54074e7627bcadea272d62ed9/deb/files/rules.in). Use build-essential, Perl, debhelper, libpsl-dev, pkg-config and the profile dependencies of enabled extras. Ensure the irc account exists. Derive enabled extras from the actual package inventory, since the builder defaults may differ.
 4. Mirror the package's separate enable-extras step followed by `./configure --development --disable-auto-extras --distribution-label deb1 --gid irc --system --uid irc`. Check the generated include/config.h and build flags. Use Debian hardening=+all with dpkg-buildflags and the normal release level. The [make template](https://github.com/inspircd/inspircd/blob/v4.12.1/make/template/main.mk#L42-L54) supplies C++17, PIC, hidden visibility, vendor includes, FMT_SHARED and release-mode no-RTTI. Avoid debug STL, alternate C++ ABI settings and host-specific CPU flags.
-5. The [target rule](https://github.com/inspircd/inspircd/blob/v4.12.1/make/template/main.mk#L196-L214) and [directory rule](https://github.com/inspircd/inspircd/blob/v4.12.1/make/calcdep.pl#L194-L221) support the proposed command `INSPIRCD_DISABLE_RPATH=1 make INSPIRCD_TARGET=m_stripemoji target`. Collect only `build/<compiler>-<version>/modules/m_stripemoji.so`. Do not run a full make install. Capture build commands, generated config, dependency versions and artifact hashes.
+5. The [target rule](https://github.com/inspircd/inspircd/blob/v4.12.1/make/template/main.mk#L196-L214) and [directory rule](https://github.com/inspircd/inspircd/blob/v4.12.1/make/calcdep.pl#L194-L221) support the command `INSPIRCD_DISABLE_RPATH=1 make INSPIRCD_TARGET=m_stripemoji target`. Collect only `build/<compiler>-<version>/modules/m_stripemoji.so`. Do not run a full make install. Capture build commands, generated config, dependency versions and artifact hashes.
 6. Inspect ELF class, architecture, exports and values, NEEDED entries, symbol versions and runtime paths with readelf and objdump. Expect daemon-provided imports. Standalone linking cannot prove they resolve. Load the module in the clean runtime guest under `/usr/lib/inspircd/` with a synthetic loopback-only configuration and the package daemon running unprivileged. Confirm the module list, behavior, reload and unchanged executable hash. Preserve sanitized logs and results. Repeat for any package or compiler change.
 
-The builder revision is evidence of upstream practice. The precise build environment of the published binary has not been independently reproduced. Real loading and message tests against that binary remain release gates. No production host access, deployment, service edits or network changes are part of this plan.
+The builder revision is evidence of upstream practice. The precise build environment of the published binary has not been independently reproduced. The module passed actual loading and message tests against that binary. No production host access, deployment, service edits or network changes are part of this plan.
 
 ## 9. Test and measurement strategy
 
@@ -213,13 +213,13 @@ The builder revision is evidence of upstream practice. The precise build environ
 | Length limits | Derive the budget from MaxLine minus CRLF, command, target and separators. Exercise one byte below, exactly at and one above that boundary with and without tags, long prefixes, ACTION delimiters and cuts at every byte of a multibyte sequence. Repeat at a larger configured limit. Compare parser, hook and recipient behavior separately. |
 | Performance | Compare unchanged ASCII, multilingual text, dense emoji, deep prefix failures, long control runs and malformed input. Measure 64, 256, 512 and 4,096-byte engine inputs, doubling stress sizes and multi-target IRC traffic. Compare with the unmodified package baseline. Record median and p99 latency, throughput, allocations, peak scratch, table and binary sizes. Check linear scaling and no allocation for unchanged bodies. Establish numeric budgets on the target hardware before release. |
 
-**Reproduction contract.** Publish exact commands with the future harness for generation checks, fast tests, exhaustive tests, seeded properties, sanitizer and fuzz replay, benchmarks and isolated IRC runs. Pin toolchains and image digests, record source and data hashes, locale, configuration, workload counts, random seeds, warm-up, sample size, CPU model and governor. Use at least five repeated benchmark runs on an idle native runner. Separate short per-change fuzz runs from longer scheduled campaigns. Fail on any new crash, mismatch or non-reproducible table. A report should list executed commands, environment, counts, failures and skipped cases. A proposed command is never evidence of success.
+**Reproduction contract.** See [testing](testing.md) and linked reports for commands for generation checks, fast tests, exhaustive tests, seeded properties, sanitizer and fuzz replay, benchmarks and isolated IRC runs. Pin toolchains and image digests, record source and data hashes, locale, configuration, workload counts, random seeds, warm-up, sample size, CPU model and governor. Use at least five repeated benchmark runs on an idle native runner. Separate short per-change fuzz runs from longer scheduled campaigns. Fail on any new crash, mismatch or non-reproducible table. A report should list executed commands, environment, counts, failures and skipped cases. A proposed command is never evidence of success.
 
 ## 10. Risks and review decisions
 
 **Operational safeguards.** The server handles untrusted bytes on its message path. Require bounds checks before every read, checked index arithmetic, no recursive traversal, immutable tables and no shared scratch between calls. Build a replacement before changing details. Handle allocation or length failure at the adapter boundary by denying delivery without an echo or partial edit. Do not rely on the event dispatcher to catch arbitrary standard exceptions. Avoid per-message logging, especially text, links and service credentials. This filter cannot redact earlier raw logs, prevent spoofing or control fonts and client rendering.
 
-Never let a standard exception escape the module boundary, including the diagnostic path. Do not retain client state or perform runtime I/O for recognition. Load-order checks, adapter failure injection and native AMD64 validation remain required. [Security and interoperability review](safety.md) identifies the formatting, alias and moderation cases where the API cannot provide a general guarantee.
+Never let a standard exception escape the module boundary, including the diagnostic path. Do not retain client state or perform runtime I/O for recognition. Repeat load-order checks, adapter failure injection and native AMD64 validation for new targets. [Security and interoperability review](safety.md) identifies the formatting, alias and moderation cases where the API cannot provide a general guarantee.
 
 ## 11. Milestones
 
@@ -230,4 +230,4 @@ Never let a standard exception escape the module boundary, including the diagnos
 5. **Integrate and verify.** Build only the third-party module, check the ABI and load it against the exact upstream package. Run single-server and linked-server tests and record the results.
 6. **Prepare distribution.** Document reproducible builds, tests, limitations and upgrade procedure. Validate the self-contained contrib artifact and licensing. Keep implementation work on dedicated branches with atomic commits. Merging, publishing and production deployment require separate direction.
 
-**Review gate.** The [Milestone 5 checkpoint](milestone-5.md) records execution of the integration plan after approval of `bf6bd2d`. Stop before distribution work pending independent review.
+**Review gate.** The [Milestone 5 checkpoint](milestone-5.md) records execution of the integration plan after approval of `bf6bd2d`. The [corrective checkpoint](milestone-5.1.md) was approved within [documented limits](compatibility.md). [Distribution preparation](release.md) is subject to final review.

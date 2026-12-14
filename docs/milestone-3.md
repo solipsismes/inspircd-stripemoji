@@ -1,5 +1,7 @@
 # Milestone 3 review checkpoint
 
+> Historical results for this checkpoint. See [current deployment limits](compatibility.md) and [release status](release.md).
+
 Branch `feature/stripemoji-engine` started this milestone at `dc582da`. The work stops at the standalone C++17 engine and deterministic differential tests. No daemon headers, runtime dependencies beyond the standard library, network requests, message logging or production deployment are part of the engine.
 
 ## Source inventory and API
