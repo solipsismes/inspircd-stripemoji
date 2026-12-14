@@ -1,0 +1,19 @@
+FROM docker.io/library/debian@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
+ARG DEBIAN_FRONTEND=noninteractive
+RUN test "$(dpkg --print-architecture)" = amd64 && \
+    printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d && chmod 755 /usr/sbin/policy-rc.d && \
+    apt-get update && apt-get install -y --no-install-recommends \
+    build-essential clang llvm libclang-rt-dev python3 pkg-config libpsl-dev \
+    libargon2-dev libldap-dev libyyjson-dev libmariadb-dev libpq-dev libpcre2-dev \
+    libre2-dev libsqlite3-dev libgnutls28-dev ca-certificates curl procps
+RUN curl -fsSL https://github.com/inspircd/inspircd/releases/download/v4.12.1/inspircd_4.12.1.deb13u1_amd64.deb -o /tmp/inspircd.deb && \
+    echo 'ab4e5d3a0784ea5952d6ce1cb05d3f612f7d896702cae4ebfa7ff647910815ed  /tmp/inspircd.deb' | sha256sum -c - && \
+    apt-get install -y --no-install-recommends /tmp/inspircd.deb && \
+    test "$(dpkg-query -W -f='${Version}' inspircd)" = '4.12.1~deb13u1' && \
+    echo 'f5da9043281c04b7eed746712b8d5985f25bf5af38e182eb2f101fe219df4a79  /usr/bin/inspircd' | sha256sum -c - && \
+    curl -fsSL https://codeload.github.com/inspircd/inspircd/tar.gz/refs/tags/v4.12.1 -o /opt/source.tgz && \
+    echo 'd88d16014349c572776d5dc0a55e4b28e61caba857b5fbee47c3a49ca1591fef  /opt/source.tgz' | sha256sum -c - && \
+    mkdir /work && chown irc:irc /work
+WORKDIR /work
+USER irc
+CMD ["sleep", "infinity"]
