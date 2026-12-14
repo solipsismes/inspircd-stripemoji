@@ -27,11 +27,16 @@ fi
 export INSPIRCD_DISABLE_RPATH=1 INSPIRCD_VERBOSE=1
 ./configure --enable-extras="${extras[*]}"
 ./configure --development --disable-auto-extras --distribution-label deb1 --gid irc --system --uid irc
-stage=src/modules/m_stripemoji
-mkdir -p "$stage" src/generated modules
-cp "$root"/src/engine/* "$stage/"
-cp "$root"/src/inspircd/m_stripemoji.cpp "$stage/"
-cp "$root"/generated/emoji_tables.h src/generated/
+mkdir modules
+if [[ -n ${SINGLE_SOURCE:-} ]]; then
+    cp "$SINGLE_SOURCE" src/modules/m_stripemoji.cpp
+else
+    stage=src/modules/m_stripemoji
+    mkdir -p "$stage" src/generated
+    cp "$root"/src/engine/* "$stage/"
+    cp "$root"/src/inspircd/m_stripemoji.cpp "$stage/"
+    cp "$root"/generated/emoji_tables.h src/generated/
+fi
 make -j1 INSPIRCD_TARGET=m_stripemoji target
 cp -s /usr/lib/inspircd/*.so modules/
 cp build/*/modules/m_stripemoji.so modules/
