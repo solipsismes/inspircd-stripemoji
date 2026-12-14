@@ -20,9 +20,9 @@ export CXX=g++
 export CXXFLAGS="$(dpkg-buildflags --get CXXFLAGS) -ffile-prefix-map=$PWD=."
 export CPPFLAGS="$(dpkg-buildflags --get CPPFLAGS)"
 export LDFLAGS="$(dpkg-buildflags --get LDFLAGS)"
-if [[ ${INSTRUMENT:-0} == 1 ]]; then
-    export CXXFLAGS="$CXXFLAGS -O1 -g1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all"
-    export LDFLAGS="$LDFLAGS -fsanitize=address,undefined"
+if [[ -n ${INSTRUMENT:-} ]]; then
+    export CXXFLAGS="$CXXFLAGS -O1 -g1 -fno-omit-frame-pointer -fsanitize=$INSTRUMENT -fno-sanitize-recover=all"
+    export LDFLAGS="$LDFLAGS -fsanitize=$INSTRUMENT"
 fi
 export INSPIRCD_DISABLE_RPATH=1 INSPIRCD_VERBOSE=1
 ./configure --enable-extras="${extras[*]}"
@@ -35,7 +35,7 @@ cp "$root"/generated/emoji_tables.h src/generated/
 make -j1 INSPIRCD_TARGET=m_stripemoji target
 cp -s /usr/lib/inspircd/*.so modules/
 cp build/*/modules/m_stripemoji.so modules/
-if [[ ${INSTRUMENT:-0} == 0 ]]; then
+if [[ -z ${INSTRUMENT:-} ]]; then
     python3 "$root/tests/irc/elf.py" modules/m_stripemoji.so
 fi
 sha256sum modules/m_stripemoji.so /usr/bin/inspircd
