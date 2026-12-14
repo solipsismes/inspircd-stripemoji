@@ -2,7 +2,7 @@
 
 **Approved architecture · policy revision 1 · InspIRCd 4.12.1 · Debian 13 amd64**
 
-This document incorporates the review of commit `8d7e782`. The review of `dc582da` approved the [URL, formatting and fantasy-command decisions](safety.md). The [Milestone 3 report](milestone-3.md) describes the standalone implementation. The [Milestone 4 report](milestone-4.md) records ARM64 hardening results for the engine approved at `f6f9118`. InspIRCd integration, runtime module ordering and release validation are future requirements.
+This document incorporates the review of commit `8d7e782`. The review of `dc582da` approved the [URL, formatting and fantasy-command decisions](safety.md). The [Milestone 3 report](milestone-3.md) describes the standalone implementation. The [Milestone 4 report](milestone-4.md) records ARM64 hardening results for the engine approved at `f6f9118`. The [Milestone 5 report](milestone-5.md) records package integration, observed hook order and unresolved release gates.
 
 ## 1. Recommendation and scope
 
@@ -186,7 +186,7 @@ Keep the canonical sources separate. For a future contrib submission, generate a
 
 [MODULE_INIT](https://github.com/inspircd/inspircd/blob/v4.12.1/include/moduledefs.h#L24-L47) supplies those exports. The [loader](https://github.com/inspircd/inspircd/blob/v4.12.1/src/dynamic.cpp#L32-L102) uses immediate local dynamic loading, requires the ABI symbol to equal 4012 and requires the init function. The version string helps diagnose a mismatch. Matching the number alone cannot prove C++ layout or symbol compatibility. [ExpandModName](https://github.com/inspircd/inspircd/blob/v4.12.1/src/modules.cpp#L695-L706) maps stripemoji to m_stripemoji.so.
 
-**Proposed procedure, not run.**
+**Original validation plan.** See the [executed procedure](milestone-5.md#reproduction) for the actual environment and commands.
 
 1. Use a disposable Debian 13 linux/amd64 VM or container on an x86-64 runner for release validation. Pin the image digest, package repository snapshot, compiler, libstdc++, Perl and build dependencies. Verify architecture inside the guest. Apple Silicon is suitable for native engine work and emulated preliminary checks. Produce final evidence on native amd64.
 2. Verify the archive and package pins above. Install the exact upstream .deb with its dependencies in a clean runtime guest with automatic service startup inhibited. Record the installed package revision and executable digest. The extracted daemon SHA-256 was `f5da9043281c04b7eed746712b8d5985f25bf5af38e182eb2f101fe219df4a79`.
@@ -230,4 +230,4 @@ Never let a standard exception escape the module boundary, including the diagnos
 5. **Integrate and verify.** Build only the third-party module, check the ABI and load it against the exact upstream package. Run single-server and linked-server tests and record the results.
 6. **Prepare distribution.** Document reproducible builds, tests, limitations and upgrade procedure. Validate the self-contained contrib artifact and licensing. Keep implementation work on dedicated branches with atomic commits. Merging, publishing and production deployment require separate direction.
 
-**Review gate.** Stop after standalone hardening. Adapter development requires independent review and explicit approval for Milestone 5.
+**Review gate.** The [Milestone 5 checkpoint](milestone-5.md) records execution of the integration plan after approval of `bf6bd2d`. Stop before distribution work pending independent review.
